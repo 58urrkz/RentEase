@@ -32,9 +32,10 @@ jobs:
       - run: node tests/integration/docs.mjs
       - run: node tests/integration/statement.mjs
       - run: node tests/integration/monitor.mjs
+      - run: node tests/integration/preflight.mjs
       - name: Verify family backup integrity and isolated restore
         shell: pwsh
-        run: ./tests/integration/backup.ps1
+        run: ./tests/integration/backup.ps1 -Encrypt
       - name: Verify scheduled billing rollback, isolation and retries
         shell: pwsh
         run: ./tests/integration/billing.ps1 -Race
@@ -95,6 +96,7 @@ jobs:
           node tests/e2e/platform.mjs
           node tests/integration/operations.mjs
           node tests/e2e/assets.mjs
+          node tests/e2e/pilot.mjs
           node tests/integration/commerce.mjs
           node tests/e2e/listings.mjs
           node tests/e2e/smart.mjs

@@ -16,7 +16,7 @@ Set-Location RentEase
 
 打开[本机官网](http://127.0.0.1:8095/)试算，或到[房东端](http://127.0.0.1:8095/landlord)注册。停止演示使用 `./scripts/demo.ps1 stop -Platform`。演示凭据由脚本在本机生成，请勿公开 `.env`、`.local`、备份或操作截图中的个人信息。
 
-[项目目标与版本路线](docs/项目目标与版本路线.md) · [升级记录](docs/升级记录.md) · [首批房东获客方案](docs/首批房东获客方案.md)
+[项目目标与版本路线](docs/项目目标与版本路线.md) · [升级记录](docs/升级记录.md) · [首批房东获客方案](docs/首批房东获客方案.md) · [本地试用与上线清单](docs/本地试用与上线清单.md)
 
 ## 面试现场启动
 
@@ -84,6 +84,8 @@ Set-Location RentEase
 
 ### 部署前检查
 
+只做本机预演时，首次运行 `node scripts/preflight.mjs --init` 生成独立配置，以后运行 `node scripts/preflight.mjs`。检查范围包括 Compose 合并结果、本机端口、两组动态码、数据库连接、健康检查和备份路径。脚本不会启动容器或覆盖已存在的配置。见[本地试用与上线清单](docs/本地试用与上线清单.md)。
+
 平台的 SECURE=1 模式要求两组有效且互不相同的动态码密钥，并拒绝开启 RENT_DEMO 或 RENT_SIMULATE_PAYMENTS。应用启动前检查这些设置，配置错误不会执行数据库迁移。
 
 仅在 Go 服务只允许受信任的 Caddy 访问时使用 RENT_BEHIND_CADDY=1。预发布配置已启用该选项。配套 Caddyfile 会覆盖 X-Rent-Client 请求头，按直连 Caddy 的客户端地址区分登录限流。不得将 Go 的 8090 端口直接发布到宿主机。若前面另有 CDN 或负载均衡器，应先验证地址传递策略。直接运行 Go 时保持代理模式关闭。
@@ -145,6 +147,8 @@ docker @staging exec -T backup bash /backup.sh check
 - 在仓库根目录用 PowerShell 7 执行 `./tests/integration/backup.ps1` 运行家庭版临时演练。平台版用 `node scripts/tls-test.mjs`。两者仅使用虚构样本和新建资源。
 
 ## 平台备份演练
+
+要在转移前用 GnuPG 加密新格式备份，请参阅[加密和隔离还原](docs/本地试用与上线清单.md#加密和隔离还原)。需要 PowerShell 7 和 GnuPG，使用 `pwsh -File tests/integration/backup.ps1 -Encrypt` 可在临时家庭库演练完整流程。
 
 启动本机 8095 后，暂停操作并在项目根目录运行 `./scripts/platform-backup.ps1`。它将 SQL 保存到 `.local/platform-backups`，在无网络的独立 MySQL 实例还原，核对三类会话及恢复码表为空，并将其余表的逐行导出排序后计算 SHA-256，与备份前源库比较。并发写入可能导致差异，需查明后在安静时段重试。恢复容器停止并保留，原库保持不变。
 

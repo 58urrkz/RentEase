@@ -75,7 +75,7 @@ try {
     });
     await delay(Math.max(0, retryAt - Date.now()));
     for (const name of [
-      "e2e/platform", "integration/operations", "e2e/assets",
+      "e2e/platform", "integration/operations", "e2e/assets", "e2e/pilot",
       "integration/commerce", "e2e/listings", "e2e/smart", "e2e/recovery",
     ]) platform(name);
   });

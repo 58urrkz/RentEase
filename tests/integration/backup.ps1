@@ -1,4 +1,4 @@
-param([string]$Project,[string]$Name)
+param([string]$Project,[string]$Name,[switch]$Encrypt)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 $restore=Join-Path $root 'scripts/restore.ps1'
@@ -82,7 +82,11 @@ try {
     [IO.File]::WriteAllText($meta,$original.Replace($Name,'other.sql'))
     Assert-CheckFails 'Invalid checksum record'
     [IO.File]::WriteAllText($meta,$original)
-    $result=& $restore -Backup $sql -Platform:$platform -ExpectedDigest $expected -Disposable
+    if($Encrypt){
+        $result=& (Join-Path $PSScriptRoot 'sealed.ps1') -Backup $sql -Platform:$platform -ExpectedDigest $expected
+    } else {
+        $result=& $restore -Backup $sql -Platform:$platform -ExpectedDigest $expected -Disposable
+    }
     if ($platform -and !($result -match 'All persistent data matched')){throw 'Missing digest comparison'}
     if (!$platform){
         if (!($result -match "^file\s+$attachment$")){throw 'Family attachment differs from source'}

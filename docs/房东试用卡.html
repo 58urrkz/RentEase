@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>租易居 · 房东试用卡</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f2f4f7;color:#1b2636;font:16px/1.65 system-ui,"Microsoft Yahei",sans-serif}
+  main{max-width:820px;margin:auto;padding:24px}
+  section{padding:44px 52px;margin:0 0 24px;border-radius:22px;background:white}
+  header,footer,nav{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  header{font-weight:650;color:#0865bc;letter-spacing:.06em}
+  footer{border-top:1px solid #d5dce5;margin-top:28px;padding-top:12px;color:#50627a;font-size:14px}
+  h1{font-size:32px;line-height:1.3;letter-spacing:-.03em;margin:24px 0 10px}
+  h2{font-size:19px;margin:24px 0 5px}p{margin:6px 0 14px}
+  aside{background:#edf6ff;border-radius:12px;padding:14px 18px;color:#154c7f}
+  nav{margin-bottom:16px}button,a{font:inherit;cursor:pointer;text-decoration:none;color:#0865bc}
+  button{background:#0865bc;color:white;border:0;border-radius:20px;padding:7px 17px}
+  table{border-collapse:collapse;width:100%;text-align:left;font-size:15px;margin:12px 0;font-variant-numeric:tabular-nums}
+  th{color:#4a596b;font-weight:500}td,th{padding:10px 6px;border-bottom:1px solid #d5dce5}
+  .blank{height:54px;background:linear-gradient(transparent 96%,#d5dce5 96%) 0 0/100% 27px}
+  details{margin-top:16px}summary{cursor:pointer;color:#0865bc}
+  @media(max-width:600px){main{padding:10px}section{padding:24px 16px}h1{font-size:26px}table{font-size:13px}th,td{padding:9px 2px}}
+  @page{size:A4;margin:14mm 16mm}
+  @media print{body{background:white;font-size:11pt}main,section{padding:0;margin:0;max-width:none}nav,details{display:none}section+section{break-before:page}h1{font-size:22pt}td,th{padding:7px 4px}h2{margin-top:16px}}
+</style>
+<main>
+  <nav><a href="http://127.0.0.1:8095/trial" target="_blank" rel="noopener">打开本机试算 ↗</a><button onclick="window.print()">打印两页</button></nav>
+  <section>
+    <header><span>租易居　/　房东任务卡</span><span>01　约 20 分钟</span></header>
+    <h1>试着给三间房算一次账</h1>
+    <p>今天只用下方的虚构数字。请按自己平时的习惯操作，遇到不确定的地方，直接说出你在找什么。</p>
+    <aside>不用填写真实住址、姓名、电话或收款信息。试算不会写进账本，模拟收款不会转账。</aside>
+    <h2>1　先试算一间房</h2>
+    <p>在体验页输入 A 的数据，生成示例账单。找出水费、电费和应收总额，看看你平时会怎样核对。</p>
+    <table>
+      <tr><th>样本</th><th>月租（元）</th><th>用水（吨）</th><th>用电（度）</th><th>应收（元）</th></tr>
+      <tr><td>A</td><td>1,800</td><td>12</td><td>150</td><td></td></tr>
+      <tr><td>B</td><td>1,280</td><td>0</td><td>35</td><td></td></tr>
+      <tr><td>C</td><td>1,500</td><td>8.5</td><td>90</td><td></td></tr>
+    </table>
+    <p>本次水价每吨 3 元，电价每度 0.8 元。表中数字是当月用量。</p>
+    <h2>2　独立核对另外两间</h2>
+    <p>逐间修改数字并重新生成账单。假设 C 已全额到账，尝试把它标成已收，指出你从哪里看出它结清了。</p>
+    <h2>3　自己开出第一张账单</h2>
+    <p>切到主持人准备的空白演示组织。添加一栋月租 1,280 元的楼，选一个空房，给“示例住户”登记入住。找到新生成的首期账单，说出房号、租期和待收金额。</p>
+    <h2>哪个步骤让你最不放心？</h2><div class="blank"></div>
+    <footer><span>只在主持人的演示设备操作</span><span>试用编号　_______</span></footer>
+  </section>
+  <section>
+    <header><span>租易居　/　主持人记录</span><span>02　内部留存</span></header>
+    <h1>记录房东能独立完成哪一步</h1>
+    <p>先听对方讲最近一次收租。征得同意再记匿名结果。先让对方操作，只有卡住时才提示，提示过的环节单独标记。</p>
+    <aside>手算答案　A 为 1,956 元，B 为 1,308 元，C 为 1,597.50 元。C 模拟收款后待收为 0。第三步以实际租期和账单明细为准。</aside>
+    <h2>主持顺序</h2>
+    <p>前 3 分钟了解现有做法，接下来 7 分钟独立试算，留 7 分钟登记入住和出账，最后 3 分钟记录问题与回访意愿。</p>
+    <p>只有独立完成登记、找到首张账单并核对金额才算独立出账。愿意付费与实际付款分开记录。拒绝或没回答都不计为愿意。</p>
+    <table>
+      <tr><th>编号</th><th>试用日</th><th>用时</th><th>三笔正确</th><th>独立出账</th><th>愿付费</th><th>回访日</th></tr>
+      <tr><td>A01</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>A02</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>A03</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>A04</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>A05</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    </table>
+    <h2>哪一步需要提示？现在的做法有什么优势？</h2><div class="blank"></div>
+    <p>结束后退出账号，关闭本次浏览器配置。下户使用新的虚构组织。只记录编号，回访联系方式另行保管，填好后请勿上传 GitHub。</p>
+    <footer><span>首轮目标　10 次访谈 · 5 户试用 · 3 户独立出账 · 1 户愿付费</span></footer>
+  </section>
+</main>
+</html>
