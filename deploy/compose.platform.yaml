@@ -1,0 +1,19 @@
+services:
+  app:
+    build:
+      dockerfile: deploy/Dockerfile.demo
+    ports:
+      - "127.0.0.1:8095:8090"
+    environment:
+      SECURE: "0"
+      RENT_PLATFORM: "1"
+      RENT_DEMO: "1"
+      RENT_SIMULATE_PAYMENTS: "1"
+  web:
+    profiles: [tls]
+  backup:
+    profiles: [archival]
+    environment:
+      RENT_PLATFORM: "1"
+    volumes:
+      - ../.local/platform-backups:/backup

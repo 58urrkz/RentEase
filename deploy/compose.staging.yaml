@@ -1,0 +1,26 @@
+services:
+  app:
+    stop_grace_period: 75s
+    healthcheck:
+      test: ["CMD", "/rent", "probe"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    environment:
+      RENT_PLATFORM: "1"
+      RENT_BEHIND_CADDY: "1"
+      RENT_DEMO: "0"
+      RENT_SIMULATE_PAYMENTS: "0"
+      SECURE: "1"
+      RENT_TOTP_OPS: ${RENT_TOTP_OPS:?set administrator authenticator seed}
+      RENT_TOTP_SUPPORT: ${RENT_TOTP_SUPPORT:?set support authenticator seed}
+  web:
+    depends_on:
+      app:
+        condition: service_healthy
+  backup:
+    environment:
+      RENT_PLATFORM: "1"
+    volumes:
+      - ${PLATFORM_BACKUP_PATH:?set separate backup path}:/backup

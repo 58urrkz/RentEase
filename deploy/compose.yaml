@@ -1,0 +1,63 @@
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: rent
+      MYSQL_USER: rent
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -urent rent -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/${APP_DOCKERFILE:-Dockerfile}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MYSQL_DSN: rent:${DB_PASSWORD}@tcp(db:3306)/rent
+      SETUP_CODE: ${SETUP_CODE:?set SETUP_CODE}
+      STATIC_DIR: /dist
+      LISTEN: ":8090"
+      SECURE: "1"
+  web:
+    image: ${CADDY_IMAGE:-caddy:2-alpine}
+    restart: unless-stopped
+    ports:
+      - "${BIND:-127.0.0.1}:${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    depends_on: [app]
+  backup:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_PWD: ${DB_PASSWORD}
+    volumes:
+      - ${BACKUP_PATH:-../backups}:/backup
+      - ../scripts/backup.sh:/backup.sh:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["bash","/backup.sh"]
+    healthcheck:
+      test: ["CMD", "bash", "/backup.sh", "check"]
+      interval: 5m
+      start_interval: 5s
+      timeout: 2m
+      retries: 2
+      start_period: 5m
+volumes:
+  data:
+  certificates:

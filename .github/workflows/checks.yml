@@ -1,0 +1,103 @@
+name: checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      RENT_CONTRACT_RUN: ${{ github.run_id }}-${{ github.run_attempt }}
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+          MYSQL_DATABASE: rent
+          MYSQL_USER: rent
+          MYSQL_PASSWORD: ci_only
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=5s --health-retries=30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: go -C backend test -race ./... && go -C backend vet ./...
+      - run: node tests/integration/docs.mjs
+      - run: node tests/integration/statement.mjs
+      - run: node tests/integration/monitor.mjs
+      - name: Verify family backup integrity and isolated restore
+        shell: pwsh
+        run: ./tests/integration/backup.ps1
+      - name: Verify scheduled billing rollback, isolation and retries
+        shell: pwsh
+        run: ./tests/integration/billing.ps1 -Race
+      - name: Isolated mixed traffic and database outage
+        shell: pwsh
+        run: ./scripts/load.ps1 -Concurrency 4 -MixedSeconds 10 -Drill
+      - name: Operator authentication with an isolated schema
+        env:
+          FACTOR_TEST_DSN: rent:ci_only@tcp(127.0.0.1:3308)/rent_factor_test
+        run: |
+          docker run -d --name factor-db -p 127.0.0.1:3308:3306 -e MYSQL_RANDOM_ROOT_PASSWORD=yes -e MYSQL_DATABASE=rent_factor_test -e MYSQL_USER=rent -e MYSQL_PASSWORD=ci_only mysql:8.4
+          for i in {1..60}; do
+            docker exec -e MYSQL_PWD=ci_only factor-db mysql -h127.0.0.1 -urent rent_factor_test -e 'SELECT 1' && break
+            sleep 2
+          done
+          go -C backend test -race -count=1 ./internal/handler -run TestOperator
+          VIEWING_TEST_DSN="$FACTOR_TEST_DSN" go -C backend test -race -count=1 ./internal/job -run TestViewingRetentionDB
+          docker stop factor-db
+      - run: npm --prefix frontend ci && npm --prefix frontend run types:check && npm --prefix frontend run build
+      - name: Compile platform API request and response schemas
+        run: node tests/integration/contract.mjs
+      - name: Verify staging HTTPS and secure sessions
+        run: node scripts/tls-test.mjs
+      - run: frontend/node_modules/.bin/playwright install --with-deps chromium
+      - name: Browser and API regression
+        env:
+          MYSQL_DSN: rent:ci_only@tcp(127.0.0.1:3306)/rent
+          SETUP_CODE: ephemeral-ci
+          BROWSER: chromium
+        run: |
+          mkdir -p .local
+          go -C backend run ./cmd/server &
+          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8090/readyz
+          FIRST=$SETUP_CODE node tests/e2e/smoke.mjs
+          node tests/integration/integration.mjs
+      - name: Platform regression on a clean database
+        env:
+          MYSQL_DSN: rent:ci_only@tcp(127.0.0.1:3307)/rent
+          RENT_PLATFORM: "1"
+          RENT_CI_DB: platform-db
+          RENT_DEMO: "1"
+          RENT_SIMULATE_PAYMENTS: "1"
+          BROWSER: chromium
+          LISTEN: 127.0.0.1:8095
+        run: |
+          docker run -d --name platform-db -p 127.0.0.1:3307:3306 -e MYSQL_RANDOM_ROOT_PASSWORD=yes -e MYSQL_DATABASE=rent -e MYSQL_USER=rent -e MYSQL_PASSWORD=ci_only mysql:8.4
+          for i in {1..60}; do
+            docker exec -e MYSQL_PWD=ci_only platform-db mysql -h127.0.0.1 -urent rent -e 'SELECT 1' && break
+            sleep 2
+          done
+          node -e "const id=require('crypto').randomUUID;console.log(JSON.stringify({Admin:id(),Support:id()}))" > .local/operators.json
+          go -C backend run ./cmd/server init-operators < .local/operators.json
+          go -C backend run ./cmd/server &
+          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8095/readyz
+          node tests/integration/platform.mjs
+          # Preserve the same authentication limits as a deployed server.
+          sleep 61
+          node tests/e2e/platform.mjs
+          node tests/integration/operations.mjs
+          node tests/e2e/assets.mjs
+          node tests/integration/commerce.mjs
+          node tests/e2e/listings.mjs
+          node tests/e2e/smart.mjs
+          node tests/e2e/recovery.mjs
+      - name: Require a successful exchange for every platform API operation
+        run: node tests/integration/contract.mjs --coverage

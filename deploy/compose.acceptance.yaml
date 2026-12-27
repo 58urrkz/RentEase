@@ -1,0 +1,27 @@
+services:
+  db:
+    restart: "no"
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h127.0.0.1 -urent rent -e 'SELECT 1'"]
+      interval: 2s
+      retries: 60
+  app:
+    restart: "no"
+    build:
+      dockerfile: deploy/Dockerfile.local
+    ports:
+      - "127.0.0.1::8090"
+    environment:
+      SECURE: "0"
+      RENT_PLATFORM: ${ACCEPT_PLATFORM:?set test mode}
+      RENT_DEMO: ${ACCEPT_PLATFORM}
+      RENT_SIMULATE_PAYMENTS: ${ACCEPT_PLATFORM}
+    healthcheck:
+      test: ["CMD", "/rent", "probe"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  web:
+    profiles: [unused]
+  backup:
+    profiles: [unused]

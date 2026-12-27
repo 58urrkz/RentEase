@@ -1,0 +1,33 @@
+{
+  "name": "rentease",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vue-tsc --noEmit && vite build",
+    "types:generate": "openapi-typescript ../docs/openapi-platform.json -o src/types/platform.d.ts",
+    "types:check": "npm run types:generate -- --check",
+    "dev": "vite"
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "docx": "^9.5.1",
+    "element-plus": "^2.10.7",
+    "exceljs": "^4.4.0",
+    "html2canvas": "^1.4.1",
+    "lucide-vue-next": "^0.540.0",
+    "qrcode.vue": "^3.11.1",
+    "tesseract.js": "^6.0.1",
+    "vue": "^3.5.20"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.4",
+    "ajv": "^8.20.0",
+    "jsqr": "^1.4.0",
+    "openapi-typescript": "^7.13.0",
+    "playwright": "^1.55.1",
+    "prettier": "^3.6.2",
+    "typescript": "~5.8.3",
+    "vite": "^6.3.5",
+    "vue-tsc": "^2.2.12"
+  }
+}

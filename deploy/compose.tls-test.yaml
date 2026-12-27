@@ -1,0 +1,17 @@
+services:
+  app:
+    build:
+      dockerfile: deploy/Dockerfile.local
+  web:
+    ports: !override
+      - "127.0.0.1::443"
+    environment:
+      DOMAIN: localhost
+  backup:
+    healthcheck:
+      interval: 2s
+      retries: 1
+    volumes:
+      - rehearsal:/backup
+volumes:
+  rehearsal:

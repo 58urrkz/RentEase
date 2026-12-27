@@ -1,0 +1,20 @@
+services:
+  app:
+    stop_grace_period: 75s
+    healthcheck:
+      test: ["CMD", "/rent", "probe"]
+      interval: 3s
+      timeout: 5s
+      retries: 5
+    build:
+      context: ../bin
+      dockerfile: ../deploy/Dockerfile.load
+    ports:
+      - "127.0.0.1::8090"
+    environment:
+      RENT_PLATFORM: "1"
+      SECURE: "0"
+  web:
+    profiles: [disabled]
+  backup:
+    profiles: [disabled]

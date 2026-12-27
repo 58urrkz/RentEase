@@ -1,0 +1,10 @@
+services:
+  app:
+    build:
+      dockerfile: deploy/Dockerfile.local
+    environment:
+      SECURE: "0"
+    ports:
+      - "127.0.0.1:8092:8090"
+  web:
+    profiles: [tls]

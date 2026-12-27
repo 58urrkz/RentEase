@@ -1,0 +1,1 @@
+self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).pathname==='/mark.svg')e.respondWith(caches.open('brand').then(async c=>await c.match(e.request)||fetch(e.request).then(r=>{c.put(e.request,r.clone());return r})))})

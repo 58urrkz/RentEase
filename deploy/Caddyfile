@@ -1,0 +1,8 @@
+{$DOMAIN} {
+  reverse_proxy app:8090 {
+    header_up X-Rent-Client {remote_host}
+    header_down -X-Content-Type-Options
+  }
+  header X-Content-Type-Options nosniff
+  header X-Frame-Options DENY
+}

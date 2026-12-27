@@ -1,0 +1,5 @@
+FROM scratch
+COPY bin/rent-linux /rent
+ADD frontend/dist.tar /dist/
+USER 65532
+ENTRYPOINT ["/rent"]

@@ -1,0 +1,13 @@
+services:
+  app:
+    build:
+      dockerfile: deploy/Dockerfile.demo
+    ports:
+      - "127.0.0.1:8094:8090"
+    environment:
+      SECURE: "0"
+      RENT_DEMO: "1"
+  web:
+    profiles: [tls]
+  backup:
+    profiles: [archival]
