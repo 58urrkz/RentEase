@@ -12,28 +12,27 @@ export function inspectServices(
     throw Error("Invalid project");
   let rows;
   try {
-    rows = execFileSync(
-      "docker",
-      [
-        "ps",
-        "--all",
-        "--filter",
-        "label=com.docker.compose.project=" + project,
-        "--filter",
-        "label=com.docker.compose.oneoff=False",
-        "--format",
-        '{{.Label "com.docker.compose.service"}}|{{.State}}|{{.HealthStatus}}',
-      ],
-      {
+    const docker = (args) =>
+      execFileSync("docker", args, {
         encoding: "utf8",
         timeout: 10000,
         windowsHide: true,
         stdio: ["ignore", "pipe", "pipe"],
-      },
-    )
-      .trim()
-      .split(/\r?\n/)
-      .map((line) => line.split("|"));
+      }).trim();
+    // Older Docker CLIs lack the ps HealthStatus template field. Ask inspect
+    // for just the service label and state, never the container environment.
+    const ids = docker([
+      "ps", "--all", "--quiet", "--no-trunc",
+      "--filter", "label=com.docker.compose.project=" + project,
+      "--filter", "label=com.docker.compose.oneoff=False",
+    ]).split(/\r?\n/).filter(Boolean);
+    rows = ids.length
+      ? docker([
+          "inspect", "--type", "container", "--format",
+          '{{index .Config.Labels "com.docker.compose.service"}}|{{.State.Status}}|{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}',
+          ...ids,
+        ]).split(/\r?\n/).map((line) => line.split("|"))
+      : [];
   } catch {
     return { docker: false };
   }
