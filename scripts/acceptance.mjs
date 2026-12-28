@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { lstat, realpath, rm } from "node:fs/promises";
+import { basename, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
@@ -82,5 +83,8 @@ try {
   execute(process.execPath, ["tests/integration/contract.mjs", "--coverage"]);
   console.log("Isolated acceptance passed.", run);
 } finally {
-  rmSync(scratch, { recursive: true, force: true });
+  // On Node 24.4 for Windows, rmSync can silently leave files under a CJK path.
+  assert.equal(await realpath(scratch), join(await realpath(local), basename(scratch)));
+  await rm(scratch, { recursive: true, maxRetries: 3, retryDelay: 200 });
+  await assert.rejects(lstat(scratch), { code: "ENOENT" });
 }

@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
+import { lstat, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { prepare, verify, check } from "../../scripts/preflight.mjs";
 
-const dir = mkdtempSync(join(tmpdir(), "rent-preflight-"));
+const dir = mkdtempSync(join(tmpdir(), "rent-preflight-试用-"));
 try {
   prepare(dir);
   assert.throws(() => prepare(dir), /拒绝覆盖/);
@@ -25,5 +26,7 @@ try {
   assert.throws(() => check(dir), /外部环境覆盖/);
   console.log("Preflight rejected overwrites, external exposure, credential reuse, simulation and backup mistakes.");
 } finally {
-  rmSync(dir, { recursive: true, force: true });
+  assert.equal(await realpath(dir), join(await realpath(tmpdir()), basename(dir)));
+  await rm(dir, { recursive: true, maxRetries: 3, retryDelay: 200 });
+  await assert.rejects(lstat(dir), { code: "ENOENT" });
 }
